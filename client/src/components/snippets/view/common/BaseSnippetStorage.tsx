@@ -205,6 +205,23 @@ const BaseSnippetStorage: React.FC = () => {
   const handleSettingsOpen = useCallback(() => setIsSettingsModalOpen(true), []);
   const handleNewSnippet = useCallback(() => openEditSnippetModal(null), [openEditSnippetModal]);
 
+  // Dopame: a desktop app should answer Ctrl+N with "new snippet" even though the window has no
+  // menu bar. "/" already focuses the search box (SearchBar).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.key.toLowerCase() !== 'n') return;
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable;
+      if (typing) return;
+      event.preventDefault();
+      handleNewSnippet();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleNewSnippet]);
+
   return (
     <>
       <div className="min-h-screen p-8 bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text">

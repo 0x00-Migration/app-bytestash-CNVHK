@@ -1,225 +1,128 @@
-# ByteStash
-<p align="center">
-  <img src="https://raw.githubusercontent.com/jordan-dalby/ByteStash/refs/heads/main/client/public/logo192.png" />
-</p>
+# ByteStash for Dopame OS
 
-ByteStash is a self-hosted web application designed to store, organise, and manage your code snippets efficiently. With support for creating, editing, and filtering snippets, ByteStash helps you keep track of your code in one secure place.
+ByteStash 是一个代码片段管理器：Express 后端 + React/Monaco 前端，数据存 SQLite。
+这个仓库把它整包搬进 Dopame OS 应用：后端由 Bun 跑，页面和 Monaco 编辑器都由应用自己提供，
+数据写在应用数据目录里。
 
-![ByteStash App](https://raw.githubusercontent.com/jordan-dalby/ByteStash/refs/heads/main/media/app-image.png)
+## 原项目
 
-## Demo
-Check out the [ByteStash demo](https://bytestash-demo.pikapod.net/) powered by PikaPods!  
-Username: demo  
-Password: demodemo
+- 地址：https://github.com/jordan-dalby/ByteStash
+- 版本：提交 `eb4ecdfc30f2e7d1424137fa7fe3a9eed663218b`（2026-11-10，仓库自报 v1.0.0）
+- 许可证：GPL-3.0，见仓库根目录 `LICENSE`（原样保留）
 
-## Features
-- Create and Edit Snippets: Easily add new code snippets or update existing ones with an intuitive interface.
-- Filter by Language and Content: Quickly find the right snippet by filtering based on programming language or keywords in the content.
-- Secure Storage: All snippets are securely stored in a sqlite database (or optionally PostgreSQL), ensuring your code remains safe and accessible only to you.
-- AI Integration (MCP): Connect AI assistants such as Claude, OpenAI and Perplexity through a built-in [Model Context Protocol](https://modelcontextprotocol.io) endpoint to search and manage your snippets, authenticated with your existing API key. See [MCP (AI assistants)](#mcp-ai-assistants).
+## 改了什么
 
-## Howto
-### Unraid
-ByteStash is now on the Unraid App Store! Install it from [there](https://unraid.net/community/apps).
+每条对应 `patches/` 里的补丁；没有补丁的是新加的文件。
 
-### PikaPods
-Also available on [PikaPods](https://www.pikapods.com/) for [1-click install](https://www.pikapods.com/pods?run=bytestash) from $1/month.
+1. **SQLite 驱动换掉**（`patches/0001-sqlite.js.patch`）：`better-sqlite3` 是 V8 原生扩展，Bun 加载不了。
+   新增 `src/bun-sqlite.js`，用 `bun:sqlite` 实现同一套 `prepare/run/get/all/exec/pragma/close` 接口，
+   `server/src/config/sqlite.js` 改成 import 它。
+2. **数据目录指到应用数据目录**（同一个补丁）：原来写死在仓库里的 `data/snippets`，改成
+   `$ACDE_APP_DATA/data/snippets`，安装目录只读也能跑。
+3. **bcrypt 换 bcryptjs**（`patches/0002-userRepository.js.patch`）：`bcrypt` 也是 V8 原生扩展，
+   `bcryptjs` 是纯 JS 的同类实现，`hash`/`compare` 的 Promise 接口一致。
+4. **初始 SQL 内嵌**（新增 `server/src/config/schema/init-sql.js`，由 `scripts/embed-init-sql.mjs`
+   从 `init.sql` 生成）：`acdev build` 把后端打成单个文件，打包后 `__dirname` 是打包文件的目录，
+   再按模块相对路径 `readFileSync` 就找不到文件了，所以把建表 SQL 作为模块带进去。
+5. **前端产物作为静态资源**（`acde.config.jsonc` 的 `public: "client/build"`）：页面由后端渲染
+   （`entry: "/"`），它引用的 `/assets/*.js` 必须由运行时从应用包里提供，改成从外部主机（哪怕同源后端）
+   加载的 ES 模块会被运行时拒绝（`module ... is not a local file`）。
+6. **修中文下“新增分类”失效**（`patches/0005`、`0006`、`0007`）：上游把“新增: ”这个英文前缀的长度
+   硬编码成 9，中文是 4 个字符，截出来是空串，分类加不上、加号也搜不了。
+   改成按实际前缀长度截。
+7. **新功能**（`patches/0003-AppHeader.patch`、`0004-BaseSnippetStorage.patch`，新增 `StatsModal.tsx`）：
+   见下面的“新功能”。
+8. **总管可调用**（`acde.config.jsonc` 的 `actions`，新增 `client/src/dopame/actions.ts`）：
+   声明并实现 `create_snippet`、`search_snippets`、`share_snippet`。
+9. **删掉与 Dopame 无关的东西**：Dockerfile、docker-compose、Helm chart、GitHub Actions、`package-lock.json`；
+   `package.json` 换成 Dopame 工程的（只保留后端运行需要的前端依赖，去掉两个原生模块）。
 
-### Docker
-ByteStash can also be hosted manually via the docker-compose file:
-```yaml
-services:
-  bytestash:
-    image: "ghcr.io/jordan-dalby/bytestash:latest"
-    restart: always
-    volumes:
-      - /your/snippet/path:/data/snippets
-    ports:
-      - "5000:5000"
-    environment:
-      # See https://github.com/jordan-dalby/ByteStash/wiki/FAQ#environment-variables
-      #ALLOWED_HOSTS: localhost,my.domain.com,my.domain.net
-      BASE_PATH: ""
-      TOKEN_EXPIRY: 24h
-      ALLOW_NEW_ACCOUNTS: "true"
-      DEBUG: "true"
-      DISABLE_ACCOUNTS: "false"
-      DISABLE_INTERNAL_ACCOUNTS: "false"
+## 服务
 
-      # See https://github.com/jordan-dalby/ByteStash/wiki/Single-Sign%E2%80%90on-Setup for more info
-      OIDC_ENABLED: "false"
-      OIDC_DISPLAY_NAME: ""
-      OIDC_ISSUER_URL: ""
-      OIDC_CLIENT_ID: ""
-      OIDC_CLIENT_SECRET: ""
-      OIDC_SCOPES: ""
-      # The address you open ByteStash at, e.g. https://bytestash.example.com
-      PUBLIC_URL: ""
-```
+- 随包带的：无。
+- 现场安装的：无。
+- 存储：SQLite 文件 `$ACDE_APP_DATA/data/snippets/snippets.db`（WAL 模式），
+  JWT 密钥同目录 `.jwt_secret`（首次启动生成，重开应用登录状态不丢）。
+- 端口：后端 `listen(5000)`，运行时改成应用私有的 AF_UNIX 套接字，页面用同源 `/api/...` 访问。
+- 没有启用 PostgreSQL、OIDC、远程 MCP 这几条可选路径（代码保留，配置留空）。
 
-### Admin access
-New accounts are never admins. To make your first admin, sign up (or sign in with single sign-on)
-as usual, then run this inside the container:
+## 核心功能怎么验
 
-```bash
-# Docker Compose, using the service name from your compose file
-# ("bytestash" in the example above, "server" in the repo's docker-compose.yaml)
-docker compose exec bytestash node src/scripts/admin.js grant <username>
+1. **注册第一个账号并登录**
+   打开应用 → 看到「创建账户」→ 用户名填 `dopame`、密码填 `Dopame!2026`（两遍）→ 点「创建账户」→
+   进入片段列表，右上角显示用户名。点右上角用户名 → 退出登录 → 用同一账号密码登录，能回到列表。
+2. **新建片段（标题、描述、多个代码文件、语法高亮）**
+   点「新建片段」→ 标题填 `SQL 分页查询`，描述填 `给列表页加 LIMIT/OFFSET 的示例` →
+   在「输入分类并按 Enter 或逗号」里输入 `sql` 再按逗号，出现 `sql` 标签 →
+   文件名保持 `main`，语言选 `python`，在编辑器里输入 `def greet(name):` 回车后输入
+   `    return 'hello ' + name` → 关键字 `def`、`return` 和字符串分别着色 → 点「添加片段」。
+   再点一次「新建片段」，用「添加新片段」加第二个代码文件，两个文件都出现在同一个片段里。
+3. **编辑、删除，重开应用后数据还在**
+   在卡片上点「编辑代码片段」→ 改标题 → 「保存」→ 标题变了。
+   点「删除代码片段」→ 确认框点「移至回收站」→ 卡片从列表消失（回收站里能看到）。
+   关掉窗口再打开应用（或重启应用）：列表里的片段还在，登录状态也还在。
+4. **按分类筛选、按关键字搜索**
+   在搜索框输入 `分页`，列表只剩标题/描述/正文里含这两个字的片段；清空搜索。
+   点卡片上的分类标签 `sql`，列表只剩带这个分类的片段；点筛选条上的 `sql ×` 取消。
+5. **分享链接只读查看**
+   打开一个片段 → 「分享」→ 生成链接（形如 `/s/8f14e45f...`）→ 退出登录 →
+   在顶部「打开分享链接」框里粘贴这条链接（整条 URL 或 `/s/<编号>` 都行）→ 点「打开」→
+   只读页面显示标题、语言、代码，只有下载/复制/导出，没有编辑和删除。
+   未登录时直接打开 `/s/<编号>` 也是同样的只读页。
 
-# Plain Docker
-docker exec -it <container-name> node src/scripts/admin.js grant <username>
+## 新功能
 
-# Kubernetes / Helm
-kubectl exec -it deploy/<deployment-name> -- node src/scripts/admin.js grant <username>
-```
+原项目没有、这个 Dopame 版本新加的：
 
-The change applies straight away, no restart needed. Sign out and back in to see the admin panel.
-After that you can add or remove admins from **Admin > Users** in the web UI, or with the same script:
+1. **在应用里打开分享链接**（`AppHeader.tsx`）
+   Dopame 的窗口没有地址栏，分享链接没地方粘。顶部加了「打开分享链接」输入框：
+   粘贴完整地址、`/s/<编号>` 或裸编号都认，回车或点「打开」进只读页；不像链接时给红字提示。
+   验证：登录或未登录都行，粘 `http://acde.local/s/<编号>` → 点「打开」→ 出现只读片段页。
+2. **片段统计**（`StatsModal.tsx`，顶部「片段统计」）
+   列出片段总数、按语言分布、按分类分布、最近更新时间。验证：点「片段统计」→ 看到总数和分布；
+   新建一个片段后再点「刷新」，总数 +1。
+3. **Ctrl+N 新建片段**（`BaseSnippetStorage.tsx`）
+   桌面上没有菜单栏，加一个全局快捷键：不输入文字时按 Ctrl+N 直接打开「添加新片段」。
+   （搜索框已有 `/` 聚焦，沿用原项目。）验证：在列表页按 Ctrl+N → 弹出「添加新片段」。
+4. **回收站、收藏、置顶、导出等原功能照旧可用**（不是新功能，列在这里只是说明没删）。
 
-```bash
-node src/scripts/admin.js list               # show all admins
-node src/scripts/admin.js revoke <username>  # remove admin access
-```
+## 总管
 
-If you don't need open sign-ups, set `ALLOW_NEW_ACCOUNTS` to `false` once your accounts exist.
+- **总管能操作**：界面用的是原生 `button`/`input`/`select`/`form`，带文字标签；
+  重要按钮有 `aria-label`（如「编辑代码片段」「删除代码片段」「复制到剪贴板」）；
+  加载、出错、成功都有文字状态。总管的可访问性树里能看到这些名字，按名字点就行。
+- **总管能调用**（`acde.config.jsonc` 的 `actions` + `client/src/dopame/actions.ts`）：
+  - `create_snippet`：新建片段（标题、代码、语言、文件名、描述、分类），返回片段编号。
+  - `search_snippets`：按关键字搜片段，返回编号、标题、语言、分类。
+  - `share_snippet`：给片段生成只读分享链接，返回 `/s/<编号>`。
+  本地可以这样验：
 
-> **Upgrading from an older version?** The `ADMIN_USERNAMES` environment variable has been removed
-> and is ignored, so accounts listed in it are no longer admins. Run the `grant` command above for each
-> account that should be an admin, then delete `ADMIN_USERNAMES` from your configuration. If your
-> config had `ADMIN_USERNAMES=admin` (the old default) and sign-ups were open, check that you created
-> the `admin` account yourself before you grant it anything.
-
-### Single sign-on (optional)
-ByteStash supports any OpenID Connect provider (Authentik, Authelia, Keycloak, Pocket ID, ...).
-Register these two URLs in your provider, replacing `https://bytestash.example.com` with your
-`PUBLIC_URL` (including `BASE_PATH` if you use one):
-
-- Redirect / callback URL: `https://bytestash.example.com/api/auth/oidc/callback`
-- Post-logout redirect URL: `https://bytestash.example.com/auth/logout_callback`
-
-| Variable | Description |
-| --- | --- |
-| `OIDC_ISSUER_URL` | The issuer URL of your provider, e.g. `https://auth.example.com/application/o/bytestash/` for Authentik or `https://id.example.com` for Pocket ID. |
-| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | The client credentials from your provider. Leave the secret empty for a public client. |
-| `OIDC_SCOPES` | Defaults to `openid profile email`. `openid` is always requested. |
-| `PUBLIC_URL` | The URL users open ByteStash at. When set, the redirect URLs are built from it instead of the `X-Forwarded-*` headers of your reverse proxy. |
-| `OIDC_TOKEN_ENDPOINT_AUTH_METHOD` | `client_secret_post`, `client_secret_basic` or `none`. Detected automatically, only set it if your provider insists on one. |
-
-On startup ByteStash logs whether it could reach the provider, and failed logins log the reason
-(and show it on the login page). If your provider uses a certificate from your own CA, mount the CA
-certificate into the container and point `NODE_EXTRA_CA_CERTS` at it, e.g.
-`NODE_EXTRA_CA_CERTS: /certs/my-ca.crt`.
-
-### PostgreSQL (optional)
-ByteStash stores everything in a SQLite database under `/data/snippets` by default. To use
-PostgreSQL instead, point ByteStash at an existing database with either a connection string or
-the individual settings. The tables are created automatically on first start.
-
-```yaml
-    environment:
-      DATABASE_URL: "postgres://bytestash:password@postgres:5432/bytestash"
-      # or
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: bytestash
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: bytestash
-```
-
-| Variable | Description |
-| --- | --- |
-| `DATABASE_URL` / `DATABASE_URL_FILE` | PostgreSQL connection string, or a file containing it (Docker secrets). |
-| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Used when `DATABASE_URL` is not set. Port defaults to `5432`, user and database to `bytestash`. `POSTGRES_PASSWORD_FILE` is also supported. |
-| `POSTGRES_SSL` | `true` to require TLS, `no-verify` to skip certificate verification, `false` to disable. |
-| `MIGRATE_SQLITE_TO_POSTGRES` | `true` copies the existing SQLite data into PostgreSQL on startup. Only runs while PostgreSQL is empty, so it is safe to leave enabled. |
-
-If neither `DATABASE_URL` nor `POSTGRES_HOST` is set, ByteStash keeps using SQLite. Keep the
-`/data/snippets` volume mounted either way: it holds the generated JWT secret (unless
-`JWT_SECRET` is set) and the SQLite file used by the migration.
-
-#### Migrating from SQLite to PostgreSQL
-1. Take a backup of your `/data/snippets` volume.
-2. Add the PostgreSQL settings above together with `MIGRATE_SQLITE_TO_POSTGRES: "true"` and restart
-   the container. Users, snippets, shares, API keys and settings are copied across with their
-   existing IDs, so share links and API keys keep working.
-
-The migration can also be run by hand once PostgreSQL is configured:
-
-```bash
-docker compose exec bytestash node src/scripts/migrateToPostgres.js
-# replace whatever is already in PostgreSQL with the SQLite data
-docker compose exec bytestash node src/scripts/migrateToPostgres.js --force
-```
-
-Changes made while running on PostgreSQL are not copied back to SQLite.
-
-## Tech Stack
-- Frontend: React, Tailwind CSS
-- Backend: Node.js, Express
-- Database: SQLite (default) or PostgreSQL
-- Containerisation: Docker
-
-## API Documentation
-Once the server is running you can explore the API via Swagger UI. Open
-`/api-docs` in your browser to view the documentation for all endpoints.
-
-## MCP (AI assistants)
-ByteStash exposes a remote [Model Context Protocol](https://modelcontextprotocol.io)
-endpoint so AI assistants such as **Claude** (desktop & web), **OpenAI/ChatGPT** and
-**Perplexity** can search, read and manage your snippets directly.
-
-- **Endpoint:** `https://<your-host>/mcp` (or `https://<your-host><BASE_PATH>/mcp` when a
-  base path is configured). It is served on the same host/port as the app, so nothing extra
-  needs to be exposed in your deployment.
-- **Transport:** Streamable HTTP.
-- **Auth:** the **same API key** used by the REST API. Create one under
-  *Settings → API Keys* in the UI, then send it as `Authorization: Bearer <api-key>`
-  (or the `x-api-key` header). The MCP tools only ever access snippets owned by that key.
-
-### Available tools
-`list_snippets`, `get_snippet`, `create_snippet`, `update_snippet`, `delete_snippet`,
-`list_metadata`.
-
-### Connecting clients
-- **Claude Desktop** (`claude_desktop_config.json`):
-  ```json
-  {
-    "mcpServers": {
-      "bytestash": {
-        "type": "http",
-        "url": "https://your-host/mcp",
-        "headers": { "Authorization": "Bearer YOUR_API_KEY" }
-      }
-    }
-  }
   ```
-- **Claude.ai / web & other custom connectors:** add a custom connector pointing at
-  `https://your-host/mcp` and supply the `Authorization: Bearer YOUR_API_KEY` header.
-- **OpenAI Responses API:** pass it as an MCP tool:
-  ```json
-  {
-    "type": "mcp",
-    "server_label": "bytestash",
-    "server_url": "https://your-host/mcp",
-    "headers": { "Authorization": "Bearer YOUR_API_KEY" }
-  }
+  acdev action bytestash create_snippet '{"title":"来自总管","code":"print(1)","language":"python"}'
+  acdev action bytestash search_snippets '{"query":"总管"}'
+  acdev action bytestash share_snippet '{"snippet_id":"1"}'
   ```
-- **Perplexity:** add a remote MCP connector with the URL above and the same
-  `Authorization` header.
 
-> The endpoint requires HTTPS for remote clients — terminate TLS at your reverse
-> proxy/ingress as you already do for the web UI.
+## AI 工具
 
-## Contributing
-Contributions are welcome! Please submit a pull request or open an issue for any improvements or bug fixes.
+- 使用了 **DeepSeek Harness**（DeepSeek 模型驱动的编码 agent）做迁移：读 Dopame 文档、
+  改适配代码、跑 `acdev check` / `acdev build` / `acdev dev` + `inspect`/`act`/`shot` 自测。
+- 没有把未公开的开发文档贴给外部 AI 工具。
 
-### I18n
-To add phrases for a new language, follow these steps. Example for `fr` locale:
-- Add the locale name to the `Locale` enum in the `client/src/i18n/types.ts` file
-- Add the locale name to the `locales` array in the `client/i18next.config.ts` file
-- Run translation synchronization: `cd client && npm run i18n:extract`
-- Replace all `__TRANSLATE_ME__` lines with the desired phrases
-- Create new resources file as `client/src/i18n/resources/fr.ts`
-- Update export resources in file `client/src/i18n/resources/index.ts`
-- Run the server in development mode: `npm run dev`
-- Run the client in development mode: `cd client && npm run start`
+## 已知问题
+
+- Monaco 编辑器在弹窗里高度约 100px（按内容自适应，最多 500px），一次显示两三行，代码长了要在编辑器里滚动；
+  浏览器里原版也是这个逻辑，不是打包引入的问题。
+- 「删除代码片段」是软删除，进回收站；真正的彻底删除在回收站里做。
+- 顶栏的「片段统计」「打开分享链接」是新加的，只有中文文案（原项目 8 种语言里没有加 key）。
+- 分享链接在应用内打开需要走顶部输入框（窗口没有地址栏），这是 Dopame 的限制，不是 bug。
+
+## 怎么开发
+
+```
+bun install
+cd client && bun install && bun run build && cd ..
+acdev dev
+```
+
+`client/build` 是提交进仓库的构建产物，改了前端要重新 `bun run build` 再 `acdev build`。

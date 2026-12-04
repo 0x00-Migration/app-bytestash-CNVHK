@@ -1,0 +1,16 @@
+diff --git a/client/vite.config.ts b/client/vite.config.ts
+index 6969957..1fdccbb 100644
+--- a/client/vite.config.ts
++++ b/client/vite.config.ts
+@@ -23,6 +23,10 @@ export default defineConfig({
+     port: 3000,
+   },
+   build: {
+-    outDir: 'build'
++    outDir: 'build',
++    rollupOptions: {
++      // Dopame: acde:* modules are provided by the runtime, not by node_modules.
++      external: [/^acde:/],
++    },
+   }
+ });

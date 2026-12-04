@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '../../../constants/settings';
 import { ROUTES } from '../../../constants/routes';
+import StatsModal from './StatsModal';
 
 interface AppHeaderProps {
   subtitle?: string;
@@ -34,6 +35,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
   const navigate = useNavigate();
   const [link, setLink] = useState('');
   const [error, setError] = useState('');
+  const [statsOpen, setStatsOpen] = useState(false);
 
   const openSharedLink = (event: React.FormEvent) => {
     event.preventDefault();
@@ -84,12 +86,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
         >
           {t('openLink.button', '打开')}
         </button>
+        <button
+          type="button"
+          onClick={() => setStatsOpen(true)}
+          className="rounded-lg border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface px-3 py-1.5 text-sm text-light-text dark:text-dark-text hover:opacity-90"
+        >
+          {t('stats.button', '片段统计')}
+        </button>
         {error && (
           <span role="alert" className="text-sm text-light-error dark:text-dark-error">
             {error}
           </span>
         )}
       </form>
+
+      <StatsModal open={statsOpen} onClose={() => setStatsOpen(false)} />
 
       {children}
     </div>

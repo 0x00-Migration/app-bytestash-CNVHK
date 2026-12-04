@@ -1,0 +1,17 @@
+diff --git a/client/src/components/common/dropdowns/BaseDropdown.tsx b/client/src/components/common/dropdowns/BaseDropdown.tsx
+index fd8e858..b3eb084 100644
+--- a/client/src/components/common/dropdowns/BaseDropdown.tsx
++++ b/client/src/components/common/dropdowns/BaseDropdown.tsx
+@@ -117,8 +117,10 @@ const BaseDropdown = forwardRef<BaseDropdownRef, BaseDropdownProps>(({
+   const addNewLabel = translate('baseDropdown.addNewLabel');
+ 
+   const handleOptionClick = (option: string) => {
+-    const finalValue = option.startsWith(`${addNewLabel}:`)
+-      ? option.slice(9).trim()
++    // Dopame: measure the translated "add new" prefix instead of hard-coding the English length.
++    const addNewPrefix = `${addNewLabel}:`;
++    const finalValue = option.startsWith(addNewPrefix)
++      ? option.slice(addNewPrefix.length).trim()
+       : option;
+     setInternalValue(finalValue);
+     onSelect(finalValue);

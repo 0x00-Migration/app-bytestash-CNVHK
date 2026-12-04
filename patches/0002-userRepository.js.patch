@@ -1,0 +1,13 @@
+diff --git a/server/src/repositories/userRepository.js b/server/src/repositories/userRepository.js
+index 31730f4..b89e338 100644
+--- a/server/src/repositories/userRepository.js
++++ b/server/src/repositories/userRepository.js
+@@ -1,5 +1,7 @@
+ import { getDb } from '../config/database.js';
+-import bcrypt from 'bcrypt';
++// Dopame: bcrypt is a V8 native extension; bcryptjs is the drop-in pure-JS replacement (same
++// hash/compare promises).
++import bcrypt from 'bcryptjs';
+ import Logger from '../logger.js';
+ 
+ class UserRepository {

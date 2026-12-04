@@ -1,0 +1,19 @@
+diff --git a/client/src/components/categories/CategorySuggestions.tsx b/client/src/components/categories/CategorySuggestions.tsx
+index 4598833..7e318c4 100644
+--- a/client/src/components/categories/CategorySuggestions.tsx
++++ b/client/src/components/categories/CategorySuggestions.tsx
+@@ -96,9 +96,12 @@ const CategorySuggestions: React.FC<CategorySuggestionsProps> = ({
+   };
+ 
+   const handleSelect = (option: string) => {
++    // Dopame: the "add new" prefix is translated ("新增: " in Chinese, "Add new: " in English),
++    // so its length must be measured instead of hard-coding the English one (9).
++    const addNewPrefix = `${addNewLabel}:`;
+     let newCategory;
+-    if (option.startsWith(`${addNewLabel}:`)) {
+-      newCategory = option.slice(9).trim();
++    if (option.startsWith(addNewPrefix)) {
++      newCategory = option.slice(addNewPrefix.length).trim();
+     } else {
+       newCategory = option;
+     }
