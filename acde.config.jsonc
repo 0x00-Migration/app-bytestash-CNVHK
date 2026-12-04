@@ -1,0 +1,19 @@
+{
+  "$schema": "./acde.config.schema.json",
+  "type": "app",
+  "id": "bytestash",
+  "label": "ByteStash",
+  "icon": "accessories-text-editor",
+  "entry": "/",
+  "public": "client/build",
+  "capabilities": {},
+  "optional": [],
+  "services": [],
+  "requests": [],
+  "schemes": [],
+  "backend": {
+    "entry": "server/src/app.js",
+    "port": 5000,
+    "files": ["client/build", "server/docs/swagger.yaml"]
+  }
+}

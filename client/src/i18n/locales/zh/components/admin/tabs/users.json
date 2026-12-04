@@ -1,0 +1,83 @@
+{
+  "action": {
+    "activate": "启用用户",
+    "adminSelf": "无法更改你自己的管理员权限",
+    "deactivate": "停用用户",
+    "delete": "删除用户",
+    "grantAdmin": "设为管理员",
+    "revokeAdmin": "取消管理员"
+  },
+  "adminModal": {
+    "grant": {
+      "message": "授予 {{username}} 管理员权限？管理员可以查看所有用户的代码片段（包括私有片段）并管理所有用户。",
+      "title": "设为管理员"
+    },
+    "revoke": {
+      "message": "撤销 {{username}} 的管理员权限？",
+      "title": "取消管理员"
+    }
+  },
+  "badge": {
+    "admin": "管理员"
+  },
+  "columns": {
+    "labels": {
+      "actions": "操作",
+      "apiKeysCount": "API 密钥",
+      "authType": "认证类型",
+      "created": "创建时间",
+      "email": "邮箱",
+      "lastLogin": "最后登录",
+      "snippetsCount": "代码片段",
+      "status": "状态",
+      "username": "用户名"
+    }
+  },
+  "confirmationModal": {
+    "message": "确定要删除此用户吗？这将永久删除其所有代码片段、API 密钥和分享。此操作无法撤销。",
+    "title": "删除用户"
+  },
+  "entityName_one": "用户",
+  "entityName_other": "用户",
+  "error": {
+    "delete": {
+      "default": "删除用户失败"
+    },
+    "update": {
+      "default": "更新用户失败"
+    }
+  },
+  "filters": {
+    "authType": {
+      "all": "所有认证类型",
+      "internal": "内部",
+      "oidc": "OIDC"
+    },
+    "search": "搜索用户...",
+    "status": {
+      "active": "启用",
+      "all": "全部状态",
+      "inactive": "停用"
+    }
+  },
+  "status": {
+    "active": "启用",
+    "inactive": "停用"
+  },
+  "success": {
+    "admin": {
+      "granted": "已授予管理员权限",
+      "revoked": "已撤销管理员权限"
+    },
+    "delete": {
+      "default": "用户删除成功"
+    },
+    "update": {
+      "default": "用户状态已更新"
+    }
+  },
+  "table": {
+    "emptyMessage": "未找到用户",
+    "loadingMessage": "正在加载用户..."
+  }
+}

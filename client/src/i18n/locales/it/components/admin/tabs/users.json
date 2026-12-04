@@ -1,0 +1,84 @@
+{
+  "action": {
+    "activate": "Attiva Utente",
+    "adminSelf": "Non puoi modificare il tuo accesso da amministratore",
+    "deactivate": "Disattiva Utente",
+    "delete": "Cancella Utente",
+    "grantAdmin": "Rendi amministratore",
+    "revokeAdmin": "Rimuovi amministratore"
+  },
+  "adminModal": {
+    "grant": {
+      "message": "Dare a {{username}} l'accesso da amministratore? Gli amministratori possono leggere gli snippet di tutti gli utenti, compresi quelli privati, e gestire tutti gli utenti.",
+      "title": "Rendi amministratore"
+    },
+    "revoke": {
+      "message": "Rimuovere l'accesso da amministratore a {{username}}?",
+      "title": "Rimuovi amministratore"
+    }
+  },
+  "badge": {
+    "admin": "Admin"
+  },
+  "columns": {
+    "labels": {
+      "actions": "Azioni",
+      "apiKeysCount": "Chiavi API",
+      "authType": "Tipo Autenticazione",
+      "created": "Creato",
+      "email": "Email",
+      "lastLogin": "Ultimo Accesso",
+      "snippetsCount": "Snippets",
+      "status": "Stato",
+      "username": "Nome Utente"
+    }
+  },
+  "confirmationModal": {
+    "message": "Sei sicuro di voler cancellare questo utente? Questo cancellerà tutti i suoi snippet , chiavi api e link di condivisione . L'azione non può essere annullata.",
+    "title": "Delete user"
+  },
+  "entityName_one": "utente",
+  "entityName_many": "utenti",
+  "entityName_other": "utenti",
+  "error": {
+    "delete": {
+      "default": "Errore cancellazione utente"
+    },
+    "update": {
+      "default": "Errore aggiornamento utente"
+    }
+  },
+  "filters": {
+    "authType": {
+      "all": "Tutti i tipi di autenticazione",
+      "internal": "Interno",
+      "oidc": "OIDC"
+    },
+    "search": "Ricerca utenti...",
+    "status": {
+      "active": "Attivo",
+      "all": "Tutti gli stati",
+      "inactive": "Disattivo"
+    }
+  },
+  "status": {
+    "active": "Attivo",
+    "inactive": "Disattivo"
+  },
+  "success": {
+    "admin": {
+      "granted": "Accesso da amministratore concesso",
+      "revoked": "Accesso da amministratore rimosso"
+    },
+    "delete": {
+      "default": "Utente cancellato con successo"
+    },
+    "update": {
+      "default": "Utente Aggiornato con successo"
+    }
+  },
+  "table": {
+    "emptyMessage": "Nessun utente trovato",
+    "loadingMessage": "Caricamento utenti..."
+  }
+}

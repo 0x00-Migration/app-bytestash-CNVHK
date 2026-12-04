@@ -1,0 +1,29 @@
+{
+  "defaultUpdateTime": "未知",
+  "fullCodeView": {
+    "dateTimeAgo": "{{dateTime}} 前",
+    "defaultDescription": "暂无描述"
+  },
+  "snippetModal": {
+    "confirmationModal": {
+      "confirmLabel": {
+        "isRecycleView": {
+          "false": "移至回收站",
+          "true": "永久删除"
+        }
+      },
+      "message": {
+        "isRecycleView": {
+          "false": "确定要将 “{{title}}” 移至回收站吗？",
+          "true": "确定要永久删除 “{{title}}” 吗？此操作无法撤销。"
+        }
+      },
+      "title": {
+        "isRecycleView": {
+          "false": "移至回收站",
+          "true": "确认删除"
+        }
+      }
+    }
+  }
+}

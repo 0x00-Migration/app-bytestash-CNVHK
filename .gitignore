@@ -1,0 +1,13 @@
+# Dopame build output and local data
+.acde/
+data/
+
+# dependencies (the client is prebuilt into client/build, which is committed)
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# editor/OS noise
+.DS_Store
+*.log
+.env

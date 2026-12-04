@@ -1,0 +1,84 @@
+{
+  "action": {
+    "activate": "Habilitar usuario",
+    "adminSelf": "No puedes cambiar tu propio acceso de administrador",
+    "deactivate": "Inhabilitar usuario",
+    "delete": "Borrar usuario",
+    "grantAdmin": "Hacer administrador",
+    "revokeAdmin": "Quitar administrador"
+  },
+  "adminModal": {
+    "grant": {
+      "message": "¿Dar acceso de administrador a {{username}}? Los administradores pueden leer los snippets de todos los usuarios, incluidos los privados, y gestionar a todos los usuarios.",
+      "title": "Hacer administrador"
+    },
+    "revoke": {
+      "message": "¿Quitar el acceso de administrador a {{username}}?",
+      "title": "Quitar administrador"
+    }
+  },
+  "badge": {
+    "admin": "Admin"
+  },
+  "columns": {
+    "labels": {
+      "actions": "Eventos",
+      "apiKeysCount": "Claves",
+      "authType": "Tipo de ingreso",
+      "created": "Registro",
+      "email": "Correo electrónico",
+      "lastLogin": "Último ingreso",
+      "snippetsCount": "Fragmentos",
+      "status": "Estado de la cuenta",
+      "username": "Usuario"
+    }
+  },
+  "confirmationModal": {
+    "message": "¿Confirmas el borrado de esta persona? Se destruirán de forma absoluta sus fragmentos, contraseñas API y datos compartidos. Esto no se puede revertir.",
+    "title": "Borrado de cuenta permanentemente"
+  },
+  "entityName_one": "usuario",
+  "entityName_many": "usuarios",
+  "entityName_other": "usuarios",
+  "error": {
+    "delete": {
+      "default": "No se pudo borrar al usuario"
+    },
+    "update": {
+      "default": "Error afectando el estado del usuario"
+    }
+  },
+  "filters": {
+    "authType": {
+      "all": "Tipos autorizados",
+      "internal": "Público (ByteStash)",
+      "oidc": "SSO (OIDC)"
+    },
+    "search": "Buscar por email o alias...",
+    "status": {
+      "active": "Solamente cuentas activas",
+      "all": "Todos los perfiles",
+      "inactive": "Vetados / Inactivos"
+    }
+  },
+  "status": {
+    "active": "Estable",
+    "inactive": "Inactivo"
+  },
+  "success": {
+    "admin": {
+      "granted": "Acceso de administrador concedido",
+      "revoked": "Acceso de administrador retirado"
+    },
+    "delete": {
+      "default": "El usuario ya no existe"
+    },
+    "update": {
+      "default": "Modificación aplicada correctamente"
+    }
+  },
+  "table": {
+    "emptyMessage": "Nadie encontrado",
+    "loadingMessage": "Validando sesiones de red..."
+  }
+}

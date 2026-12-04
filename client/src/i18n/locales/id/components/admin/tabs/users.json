@@ -1,0 +1,83 @@
+{
+  "action": {
+    "activate": "Aktifkan pengguna",
+    "adminSelf": "Anda tidak dapat mengubah akses admin Anda sendiri",
+    "deactivate": "Nonaktifkan pengguna",
+    "delete": "Hapus pengguna",
+    "grantAdmin": "Jadikan admin",
+    "revokeAdmin": "Hapus admin"
+  },
+  "adminModal": {
+    "grant": {
+      "message": "Berikan akses admin kepada {{username}}? Admin dapat membaca snippet semua pengguna, termasuk yang privat, dan mengelola semua pengguna.",
+      "title": "Jadikan admin"
+    },
+    "revoke": {
+      "message": "Cabut akses admin dari {{username}}?",
+      "title": "Hapus admin"
+    }
+  },
+  "badge": {
+    "admin": "Admin"
+  },
+  "columns": {
+    "labels": {
+      "actions": "Aksi",
+      "apiKeysCount": "Kunci API",
+      "authType": "Jenis autentikasi",
+      "created": "Dibuat",
+      "email": "Email",
+      "lastLogin": "Login terakhir",
+      "snippetsCount": "Snippet",
+      "status": "Status",
+      "username": "Nama pengguna"
+    }
+  },
+  "confirmationModal": {
+    "message": "Apakah Anda yakin ingin menghapus pengguna ini? Tindakan ini akan menghapus secara permanen semua snippet, kunci API, dan berbagi milik pengguna tersebut. Tindakan ini tidak dapat dibatalkan.",
+    "title": "Hapus pengguna"
+  },
+  "entityName_one": "pengguna",
+  "entityName_other": "pengguna",
+  "error": {
+    "delete": {
+      "default": "Gagal menghapus pengguna"
+    },
+    "update": {
+      "default": "Gagal memperbarui pengguna"
+    }
+  },
+  "filters": {
+    "authType": {
+      "all": "Semua Jenis Autentikasi",
+      "internal": "Internal",
+      "oidc": "OIDC"
+    },
+    "search": "Cari pengguna...",
+    "status": {
+      "active": "Aktif",
+      "all": "Semua Status",
+      "inactive": "Tidak aktif"
+    }
+  },
+  "status": {
+    "active": "Aktif",
+    "inactive": "Tidak aktif"
+  },
+  "success": {
+    "admin": {
+      "granted": "Akses admin diberikan",
+      "revoked": "Akses admin dicabut"
+    },
+    "delete": {
+      "default": "Pengguna berhasil dihapus"
+    },
+    "update": {
+      "default": "Status pengguna diperbarui"
+    }
+  },
+  "table": {
+    "emptyMessage": "Tidak ada pengguna yang ditemukan",
+    "loadingMessage": "Memuat pengguna..."
+  }
+}
