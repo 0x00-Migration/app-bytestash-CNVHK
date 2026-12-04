@@ -23,6 +23,10 @@ export default defineConfig({
     port: 3000,
   },
   build: {
-    outDir: 'build'
+    outDir: 'build',
+    rollupOptions: {
+      // Dopame: acde:* modules are provided by the runtime, not by node_modules.
+      external: [/^acde:/],
+    },
   }
 });

@@ -11,6 +11,91 @@
   "services": [],
   "requests": [],
   "schemes": [],
+  "actions": [
+    {
+      "name": "create_snippet",
+      "description": "在 ByteStash 里新建一个代码片段（标题、代码，可选语言、文件名、描述和分类），返回片段编号。用它把一段代码存成片段。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "description": "片段标题，必填" },
+          "code": { "type": "string", "description": "代码内容，必填" },
+          "language": { "type": "string", "description": "语言，如 python、typescript、sql；默认 plaintext" },
+          "file_name": { "type": "string", "description": "代码文件名，如 query.sql；不给就按语言生成" },
+          "description": { "type": "string", "description": "片段描述" },
+          "categories": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "分类标签，最多 20 个"
+          }
+        },
+        "required": ["title", "code"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "file_name": { "type": "string" },
+          "language": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "search_snippets",
+      "description": "在 ByteStash 里按关键字搜索代码片段（标题、描述、代码内容），返回匹配片段的编号、标题、语言和分类。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "搜索关键字；留空则返回最近的片段" },
+          "limit": { "type": "number", "description": "最多返回几条，默认 10，最大 50" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "number" },
+          "snippets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "description": { "type": "string" },
+                "language": { "type": "string" },
+                "categories": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "message": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "readOnly" }
+    },
+    {
+      "name": "share_snippet",
+      "description": "给一个已有片段创建只读分享链接，返回分享编号和链接（/s/<编号>）。用它把片段分享给别人查看。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "snippet_id": { "type": "string", "description": "片段编号，可用 search_snippets 查到" }
+        },
+        "required": ["snippet_id"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "share_id": { "type": "string" },
+          "link": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "annotations": { "destructive": false, "toolRisk": "risky" }
+    }
+  ],
   "backend": {
     "entry": "server/src/app.js",
     "port": 5000,

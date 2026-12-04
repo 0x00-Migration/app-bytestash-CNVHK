@@ -115,8 +115,10 @@ export const SearchBar = memo(forwardRef<SearchBarRef, SearchBarProps>(({
   };
 
   const handleSelect = (option: string) => {
-    const newCategory = option.startsWith(`${translate('categories.addNew')}:`)
-      ? option.slice(9).trim()
+    // Dopame: measure the translated prefix instead of hard-coding the English length.
+    const addNewPrefix = `${translate('categories.addNew')}:`;
+    const newCategory = option.startsWith(addNewPrefix)
+      ? option.slice(addNewPrefix.length).trim()
       : option;
 
     // Remove the hashtag portion from the search
