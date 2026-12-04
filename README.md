@@ -30,7 +30,7 @@ ByteStash 是一个代码片段管理器：Express 后端 + React/Monaco 前端�
 6. **修中文下“新增分类”失效**（`patches/0005`、`0006`、`0007`）：上游把“新增: ”这个英文前缀的长度
    硬编码成 9，中文是 4 个字符，截出来是空串，分类加不上、加号也搜不了。
    改成按实际前缀长度截。
-7. **新功能**（`patches/0003-AppHeader.patch`、`0004-BaseSnippetStorage.patch`，新增 `StatsModal.tsx`）：
+7. **新功能**（`patches/0003-AppHeader.patch`、`0004-BaseSnippetStorage.patch`，新增 `StatsModal.tsx`、`TemplatesModal.tsx`）：
    见下面的“新功能”。
 8. **总管可调用**（`acde.config.jsonc` 的 `actions`，新增 `client/src/dopame/actions.ts`）：
    声明并实现 `create_snippet`、`search_snippets`、`share_snippet`。
@@ -84,7 +84,9 @@ ByteStash 是一个代码片段管理器：Express 后端 + React/Monaco 前端�
 3. **Ctrl+N 新建片段**（`BaseSnippetStorage.tsx`）
    桌面上没有菜单栏，加一个全局快捷键：不输入文字时按 Ctrl+N 直接打开「添加新片段」。
    （搜索框已有 `/` 聚焦，沿用原项目。）验证：在列表页按 Ctrl+N → 弹出「添加新片段」。
-4. **回收站、收藏、置顶、导出等原功能照旧可用**（不是新功能，列在这里只是说明没删）。
+4. **模板新建**（`TemplatesModal.tsx`，顶部「模板新建」）
+   内置 5 个常用代码模板（Python CLI 脚本模板、SQL 分页查询模板、Bash 安全脚本头、TypeScript Fetch 封装、Docker Compose 最小服务），点击「使用此模板创建」即可一键生成对应片段并立即刷新列表。
+   验证：点顶部「模板新建」→ 任选模板点「使用此模板创建」→ 出现「已创建『…』」提示，关闭弹窗后新片段已在列表中。
 
 ## 总管
 
@@ -114,7 +116,7 @@ ByteStash 是一个代码片段管理器：Express 后端 + React/Monaco 前端�
 - Monaco 编辑器在弹窗里高度约 100px（按内容自适应，最多 500px），一次显示两三行，代码长了要在编辑器里滚动；
   浏览器里原版也是这个逻辑，不是打包引入的问题。
 - 「删除代码片段」是软删除，进回收站；真正的彻底删除在回收站里做。
-- 顶栏的「片段统计」「打开分享链接」是新加的，只有中文文案（原项目 8 种语言里没有加 key）。
+- 顶栏的「片段统计」「模板新建」「打开分享链接」是新加的，只有中文文案（原项目 8 种语言里没有加 key）。
 - 分享链接在应用内打开需要走顶部输入框（窗口没有地址栏），这是 Dopame 的限制，不是 bug。
 
 ## 怎么开发

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '../../../constants/settings';
 import { ROUTES } from '../../../constants/routes';
 import StatsModal from './StatsModal';
+import TemplatesModal from './TemplatesModal';
 
 interface AppHeaderProps {
   subtitle?: string;
@@ -84,6 +85,7 @@ export const SharedLinkForm: React.FC<{ className?: string }> = ({ className }) 
 export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
   const { t } = useTranslation('components/common/layout');
   const [statsOpen, setStatsOpen] = useState(false);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-2">
@@ -109,9 +111,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
         >
           {t('stats.button', '片段统计')}
         </button>
+        <button
+          type="button"
+          onClick={() => setTemplatesOpen(true)}
+          className="rounded-lg border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface px-3 py-1.5 text-sm text-light-text dark:text-dark-text hover:opacity-90"
+        >
+          {t('templates.button', '模板新建')}
+        </button>
       </div>
 
       <StatsModal open={statsOpen} onClose={() => setStatsOpen(false)} />
+      <TemplatesModal open={templatesOpen} onClose={() => setTemplatesOpen(false)} />
 
       {children}
     </div>
