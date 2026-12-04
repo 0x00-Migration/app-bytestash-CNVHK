@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
 import { PageContainer } from '../common/layout/PageContainer';
+import { SharedLinkForm } from '../common/layout/AppHeader';
 import { login as loginApi } from '../../utils/api/auth';
 import { useToast } from '../../hooks/useToast';
 import { useOidcErrorFromUrl } from '../../hooks/useOidcErrorHandler';
@@ -70,6 +71,7 @@ export const LoginPage: React.FC = () => {
   return (
     <PageContainer className="flex items-center justify-center min-h-screen">
       <div className="max-w-md w-full space-y-8">
+        <SharedLinkForm className="flex flex-wrap items-center justify-center gap-2" />
         <div>
           <h2 className="mt-6 text-center text-3xl font-bold text-light-text dark:text-dark-text">
             ByteStash
@@ -193,3 +195,4 @@ export const LoginPage: React.FC = () => {
     </PageContainer>
   );
 };
+

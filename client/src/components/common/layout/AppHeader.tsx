@@ -30,12 +30,12 @@ export function shareIdFromInput(value: string): string | null {
   return /^[A-Za-z0-9_-]{8,}$/.test(text) ? text : null;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
+// Also used by the login page: a share link must be openable when nobody is signed in.
+export const SharedLinkForm: React.FC<{ className?: string }> = ({ className }) => {
   const { t } = useTranslation('components/common/layout');
   const navigate = useNavigate();
   const [link, setLink] = useState('');
   const [error, setError] = useState('');
-  const [statsOpen, setStatsOpen] = useState(false);
 
   const openSharedLink = (event: React.FormEvent) => {
     event.preventDefault();
@@ -48,6 +48,42 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
     setLink('');
     navigate(ROUTES.SHARED_SNIPPET.replace(':shareId', shareId));
   };
+
+  return (
+    <form onSubmit={openSharedLink} className={className ?? 'flex flex-wrap items-center gap-2'} noValidate>
+      <label htmlFor="open-share-link" className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
+        {t('openLink.label', '打开分享链接')}
+      </label>
+      <input
+        id="open-share-link"
+        name="share-link"
+        type="text"
+        value={link}
+        onChange={(event) => {
+          setLink(event.target.value);
+          if (error) setError('');
+        }}
+        placeholder={t('openLink.placeholder', '粘贴分享链接，例如 /s/8f14e45fceea167a')}
+        className="w-80 rounded-lg border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface px-3 py-1.5 text-sm text-light-text dark:text-dark-text"
+      />
+      <button
+        type="submit"
+        className="rounded-lg bg-light-primary dark:bg-dark-primary px-3 py-1.5 text-sm text-white hover:opacity-90"
+      >
+        {t('openLink.button', '打开')}
+      </button>
+      {error && (
+        <span role="alert" className="text-sm text-light-error dark:text-dark-error">
+          {error}
+        </span>
+      )}
+    </form>
+  );
+};
+
+export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
+  const { t } = useTranslation('components/common/layout');
+  const [statsOpen, setStatsOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-2">
@@ -64,28 +100,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
         </p>
       )}
 
-      <form onSubmit={openSharedLink} className="flex flex-wrap items-center gap-2" noValidate>
-        <label htmlFor="open-share-link" className="text-sm text-light-text-secondary dark:text-dark-text-secondary">
-          {t('openLink.label', '打开分享链接')}
-        </label>
-        <input
-          id="open-share-link"
-          name="share-link"
-          type="text"
-          value={link}
-          onChange={(event) => {
-            setLink(event.target.value);
-            if (error) setError('');
-          }}
-          placeholder={t('openLink.placeholder', '粘贴分享链接，例如 /s/8f14e45fceea167a')}
-          className="w-80 rounded-lg border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface px-3 py-1.5 text-sm text-light-text dark:text-dark-text"
-        />
-        <button
-          type="submit"
-          className="rounded-lg bg-light-primary dark:bg-dark-primary px-3 py-1.5 text-sm text-white hover:opacity-90"
-        >
-          {t('openLink.button', '打开')}
-        </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <SharedLinkForm />
         <button
           type="button"
           onClick={() => setStatsOpen(true)}
@@ -93,12 +109,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ subtitle, children }) => {
         >
           {t('stats.button', '片段统计')}
         </button>
-        {error && (
-          <span role="alert" className="text-sm text-light-error dark:text-dark-error">
-            {error}
-          </span>
-        )}
-      </form>
+      </div>
 
       <StatsModal open={statsOpen} onClose={() => setStatsOpen(false)} />
 
